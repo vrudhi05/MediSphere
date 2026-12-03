@@ -3,6 +3,11 @@ package com.rainbowhospitals.serviceImpl;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.rainbowhospitals.dto.LoginRequest;
+import com.rainbowhospitals.dto.LoginResponse;
+import com.rainbowhospitals.enums.StaffType;
+import com.rainbowhospitals.security.JwtUtil;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -19,7 +24,8 @@ import com.rainbowhospitals.exceptions.StaffIdNotFoundException;
 import com.rainbowhospitals.exceptions.StaffNotFoundException;
 import com.rainbowhospitals.model.Staff;
 import com.rainbowhospitals.service.StaffService;
-
+import org.springframework.web.server.ResponseStatusException;
+import com.rainbowhospitals.security.JwtUtil;
 @Service
 public class StaffServiceImpl implements StaffService {
 
@@ -29,12 +35,16 @@ public class StaffServiceImpl implements StaffService {
 
 	private final PasswordEncoder passwordEncoder;
 
+	private JwtUtil jwtUtil;
+
+
+
 	public StaffServiceImpl(StaffRepository staffRepository, StaffDetailsRepository staffDetailsRepository,
 			PasswordEncoder passwordEncoder) {
 		this.staffRepository = staffRepository;
 		this.staffDetailsRepository = staffDetailsRepository;
 		this.passwordEncoder = passwordEncoder;
-
+		this.jwtUtil = jwtUtil;
 	}
 
 	@Override
@@ -116,8 +126,38 @@ public class StaffServiceImpl implements StaffService {
 	@Override
 	public void deleteStaff(String id) {
 		Staff staff = staffRepository.findById(id).orElseThrow(()-> new StaffIdNotFoundException("No Staff details found with id " + id));
-						staff.setCanLogin(false);
-						staff.setEmployeeActive(false);
+		staff.setCanLogin(false);
+		staff.setEmployeeActive(false);
+		staffRepository.save(staff);
+	}
+	@Override
+	public LoginResponse login(LoginRequest request) {
+		Staff staff = staffRepository.findByStaffDetails_Email(request.getEmail());
+		if (staff == null
+				|| !passwordEncoder.matches(request.getPassword(), staff.getStaffDetails().getPassword())) {
+			throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid email or password");
+		}
+		if (!staff.isCanLogin() || !staff.isEmployeeActive()) {
+			throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This account is not allowed to log in");
+		}
+		String role = resolveRole(staff);
+		String token = jwtUtil.generateToken(staff.getStaffId(), role);
+		return new LoginResponse(token, jwtUtil.getExpirationMs(), role, staff.getStaffId(),
+				staff.getStaffDetails().isRequirePasswordReset());
+	}
+
+	private String resolveRole(Staff staff) {
+		if (staff.getStaffType() == StaffType.DOCTOR) {
+			return "DOCTOR";
+		}
+		String role = staff.getRole() == null ? "" : staff.getRole().toUpperCase();
+		if (role.contains("ADMIN")) {
+			return "ADMIN";
+		}
+		if (role.contains("RECEPTION") || staff.getSpecialization() == Specialization.RECEPTIONIST) {
+			return "RECEPTIONIST";
+		}
+		return role.replace(' ', '_');
 	}
 
 }

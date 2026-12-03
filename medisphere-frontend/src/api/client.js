@@ -79,6 +79,10 @@ export const bedApi = {
 // ---------------- Appointments  ->  /appointment/**  (AppointmentManagement) ----------------
 export const appointmentApi = {
   book: (body) => data(http.post('/appointment/bookAppointment', body)),
+  list: () => data(http.get('/appointment/all')),
+  byDoctor: (id) => data(http.get(`/appointment/doctor/${id}`)),
+  byPatient: (id) => data(http.get(`/appointment/patient/${id}`)),
+  cancel: (id) => data(http.put(`/appointment/cancel/${id}`)),
 }
 
 // ---------------- Notifications  ->  /api/notifications/**  (NotificationService) ----------------

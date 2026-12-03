@@ -13,7 +13,7 @@ import com.rainbowHospitals.service.AppointmentService;
 
 
 @RestController
-@RequestMapping("/appoimtment")
+@RequestMapping("/appointment")
 public class AppointmentController {
 	
 	private final AppointmentService appointmentService;

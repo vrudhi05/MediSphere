@@ -15,7 +15,8 @@ import com.rainbowhospitals.enums.Specialization;
 
 @Service
 public interface StaffService {
-	
+	public LoginResponse login(LoginRequest request);
+
 	public StaffResponseDto registerStaff(StaffRequestDto registerStaffDto);
 
 	public StaffResponseDto fetchStaffDetailsByStaffId(String staffId);

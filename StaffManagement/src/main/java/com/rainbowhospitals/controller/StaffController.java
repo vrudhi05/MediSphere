@@ -2,6 +2,8 @@ package com.rainbowhospitals.controller;
 
 import java.util.List;
 
+import com.rainbowhospitals.dto.LoginRequest;
+import com.rainbowhospitals.dto.LoginResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -20,6 +22,7 @@ import com.rainbowhospitals.enums.Specialization;
 import com.rainbowhospitals.service.StaffService;
 
 @RestController()
+
 @RequestMapping("/staff")
 public class StaffController {
 	
@@ -35,6 +38,10 @@ public class StaffController {
 		StaffResponseDto registeredStaffDto = staffService.registerStaff(registerStaffDto);
 		return ResponseEntity.ok().body(registeredStaffDto);
 		
+	}
+	@PostMapping("/login")
+	public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
+		return ResponseEntity.ok().body(staffService.login(loginRequest));
 	}
 	@GetMapping("/staffById/{id}")
 	private ResponseEntity<StaffResponseDto> getStaffById(@PathVariable(name="id") String staffId){

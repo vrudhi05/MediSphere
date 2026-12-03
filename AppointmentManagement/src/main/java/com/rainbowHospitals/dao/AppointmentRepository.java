@@ -4,8 +4,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import com.rainbowHospitals.model.Appointment;
 
-public interface AppointmentRepository extends JpaRepository<Appointment, String> {
+public interface AppointmentRepository extends JpaRepository<Appointment,Long> {
 
-	String findLastAppointmentId(String formatCurrentDateTime);
+	//String findLastAppointmentId(String formatCurrentDateTime);
 
 }

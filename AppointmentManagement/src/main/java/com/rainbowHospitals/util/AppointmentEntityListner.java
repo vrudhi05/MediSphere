@@ -22,7 +22,7 @@ public class AppointmentEntityListner {
 		if (appointment.getAppointmentId() == null) {
 			appointment.setAppointmentId(appointmentIdGenerator.generateNextAppointmentId());
 			if (appointment.getStatus() == null) {
-				appointment.setStatus(appointment.getStatus().SCHEDULED);
+				appointment.setStatus("SCHEDULED");
 			}
 		}
 	}

@@ -9,7 +9,6 @@ public class AppointmentBuilder {
 		return Appointment.builder()
 				.patientId(appointmentRequestDto.getPatientId())
 				.appointmentDate(appointmentRequestDto.getAppointmentDate())
-				.appointmentDate(appointmentRequestDto.getAppointmentDate())
 				.notes(appointmentRequestDto.getNotes())
 				.doctorId(appointmentRequestDto.getDoctorId())
 				.endTime(appointmentRequestDto.getEndTime())
