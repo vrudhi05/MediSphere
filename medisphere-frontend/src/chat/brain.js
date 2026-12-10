@@ -92,6 +92,11 @@ function reply(message, ctx) {
     return { text: 'Rescheduling is done in two steps: cancel the old appointment from the Upcoming list, then book a new slot with the form on the left.', chips: ['How do I cancel?', 'How do I book?'] }
   }
 
+  // ----- things the system has no data for (checked early: "consultation fee" must not trigger the doctor search) -----
+  if (has(t, /fee|cost|price|charge|payment|insurance|cashless|address|location|contact|phone|hours|holiday/)) {
+    return { text: 'I do not have fees, insurance, address or opening hours in the system. The reception desk can tell you. Medicines are billed at the pharmacy counter.', chips: MENU }
+  }
+
   // ----- my appointments -----
   if (has(t, /my appointment|upcoming|booked|do i have|appointment status|my booking|my visit/)) {
     const p = findPatient(t, patients, patientId)
@@ -144,11 +149,6 @@ function reply(message, ctx) {
   // ----- what to bring -----
   if (has(t, /bring|carry|document|prepare|arrive|before (the )?visit|what should/)) {
     return { text: 'A good checklist (confirm anything specific with the reception):\n• Photo ID and the patient ID\n• Previous reports, prescriptions and scans\n• A list of current medicines\n• Arrive about 15 minutes early' }
-  }
-
-  // ----- things the system has no data for -----
-  if (has(t, /fee|cost|price|charge|payment|insurance|cashless|address|location|contact|phone|hours|holiday/)) {
-    return { text: 'I do not have fees, insurance, address or opening hours in the system. The reception desk can tell you. Medicines are billed at the pharmacy counter.', chips: MENU }
   }
 
   // ----- out of scope -----

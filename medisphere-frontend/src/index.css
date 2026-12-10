@@ -227,3 +227,12 @@ th.num { text-align: right; }
   .invoice-print { position: absolute; left: 0; top: 0; width: 100%; padding: 24px; }
   .no-print { display: none !important; }
 }
+
+/* ---------- sign-in / password ---------- */
+.pw-row { display: flex; gap: 8px; }
+.pw-row input { flex: 1; }
+.me-actions { display: flex; gap: 6px; }
+.cred { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; margin: 0; }
+.cred dt { color: var(--muted); }
+.cred dd { margin: 0; }
+.cred code { font-size: 22px; letter-spacing: 3px; font-weight: 700; background: var(--bg); padding: 2px 8px; border-radius: 6px; }

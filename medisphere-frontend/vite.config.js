@@ -19,6 +19,13 @@ const GATEWAY = process.env.VITE_GATEWAY_URL || 'http://localhost:9000'
 
 export default defineConfig({
   plugins: [react()],
+  // npm test -> Vitest (unit + component tests, run in a fake browser)
+  test: {
+    environment: 'jsdom',
+    globals: true,
+    setupFiles: './src/test/setup.js',
+    css: false,
+  },
   server: {
     port: 5173,
     proxy: {

@@ -54,7 +54,7 @@ public class DoctorAvailabilityImpl implements DoctorAvailabilityService {
 			}
 		}
 
-        return null;
-    }
+		return null;
+	}
 
 }

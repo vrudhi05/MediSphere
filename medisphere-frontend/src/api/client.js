@@ -4,12 +4,27 @@ import axios from 'axios'
 // /gw/* -> gateway, so the paths below are exactly the gateway's route paths.
 const http = axios.create({ baseURL: import.meta.env.VITE_API_BASE || '/gw', timeout: 15000 })
 
-// Attach the JWT (once the backend issues one) to every request.
+// Attach the JWT issued by POST /staff/login to every request.
 http.interceptors.request.use((config) => {
   const token = localStorage.getItem('ms_token')
   if (token) config.headers.Authorization = `Bearer ${token}`
   return config
 })
+
+// If the server says 401 on anything except the sign-in / change-password calls (whose 401
+// just means "wrong password"), the session is no longer valid: let AuthContext sign out.
+let onUnauthorized = null
+export const setUnauthorizedHandler = (fn) => { onUnauthorized = fn }
+http.interceptors.response.use(
+  (r) => r,
+  (err) => {
+    const url = err.config?.url || ''
+    if (err.response?.status === 401 && !url.includes('/staff/login') && !url.includes('/staff/change-password')) {
+      onUnauthorized?.()
+    }
+    return Promise.reject(err)
+  },
+)
 
 // Turn any error into a readable message for the UI.
 export function errorMessage(err) {
@@ -43,9 +58,11 @@ export const staffApi = {
       throw e
     }
   },
-  // Not in the backend yet (LoginRequest/LoginResponse DTOs exist, no controller method).
-  // The gateway already forwards /staff/**, so this works as soon as you add it.
+  // POST /staff/login -> { token, expiresInMillis, role, staffId, requirePasswordReset }
   login: (email, password) => data(http.post('/staff/login', { email, password })),
+  // POST /staff/change-password -> 200 "Password changed successfully"
+  changePassword: (email, currentPassword, newPassword) =>
+    data(http.post('/staff/change-password', { email, currentPassword, newPassword })),
 }
 
 // ---------------- Patients  ->  /patient/**  (PatientManagement) ----------------

@@ -1,12 +1,24 @@
 import { useState } from 'react'
-import { useAuth, ROLES } from '../context/AuthContext'
+import { useNavigate } from 'react-router-dom'
+import { useAuth, ROLES, DEMO_ENABLED } from '../context/AuthContext'
 import { errorMessage } from '../api/client'
 import { Field } from '../components/ui'
 
+// Turns the backend's answer into something a receptionist understands.
+export function loginErrorMessage(err) {
+  const status = err.response?.status
+  if (status === 401) return 'Invalid email or password.'
+  if (status === 403) return 'This account is not allowed to sign in. Please contact the administrator.'
+  if (status === 400) return 'Please enter your email and password.'
+  return errorMessage(err)
+}
+
 export default function Login() {
   const { login, demoLogin } = useAuth()
+  const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [show, setShow] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -15,13 +27,11 @@ export default function Login() {
     setError('')
     setBusy(true)
     try {
-      await login(email, password)
+      const s = await login(email, password)
+      // First sign-in with the generated password: choose a new one before anything else.
+      navigate(s.requirePasswordReset ? '/change-password' : '/', { replace: true })
     } catch (err) {
-      if (err.response?.status === 404) {
-        setError('The backend has no login endpoint yet (POST /staff/login). Use demo mode below to explore the app.')
-      } else {
-        setError(errorMessage(err))
-      }
+      setError(loginErrorMessage(err))
     } finally {
       setBusy(false)
     }
@@ -47,24 +57,33 @@ export default function Login() {
           {error && <div className="banner err" role="alert">{error}</div>}
           <form onSubmit={submit} style={{ display: 'grid', gap: 14 }}>
             <Field label="Work email">
-              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" />
+              <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" autoFocus />
             </Field>
             <Field label="Password">
-              <input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+              <div className="pw-row">
+                <input type={show ? 'text' : 'password'} required value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" />
+                <button type="button" className="btn small ghost" onClick={() => setShow((v) => !v)} aria-pressed={show}>{show ? 'Hide' : 'Show'}</button>
+              </div>
             </Field>
             <button className="btn" disabled={busy}>{busy ? 'Signing in…' : 'Sign in'}</button>
           </form>
+          <p className="hint" style={{ marginTop: 14 }}>
+            New here? Your administrator creates your account and gives you a temporary password.
+            Forgot it? Ask the administrator to register you again or reset it.
+          </p>
 
-          <div className="demo">
-            <p>Backend login is not built yet. Explore the app as:</p>
-            <div className="demo-row">
-              {ROLES.map((r) => (
-                <button key={r} className="btn small ghost" onClick={() => demoLogin(r)}>
-                  {r.charAt(0) + r.slice(1).toLowerCase()}
-                </button>
-              ))}
+          {DEMO_ENABLED && (
+            <div className="demo">
+              <p>Demo mode (no backend login). Explore the app as:</p>
+              <div className="demo-row">
+                {ROLES.map((r) => (
+                  <button key={r} className="btn small ghost" onClick={() => demoLogin(r)}>
+                    {r.charAt(0) + r.slice(1).toLowerCase()}
+                  </button>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </div>

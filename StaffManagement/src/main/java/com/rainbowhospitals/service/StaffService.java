@@ -15,8 +15,7 @@ import com.rainbowhospitals.enums.Specialization;
 
 @Service
 public interface StaffService {
-	public LoginResponse login(LoginRequest request);
-
+	
 	public StaffResponseDto registerStaff(StaffRequestDto registerStaffDto);
 
 	public StaffResponseDto fetchStaffDetailsByStaffId(String staffId);
@@ -34,7 +33,8 @@ public interface StaffService {
 	 public String getDoctorName(String doctorId);
 
 	 public void deleteStaff(String id);
-		
+
+    LoginResponse login(String email, String password);
 }
 
 

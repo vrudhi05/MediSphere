@@ -14,9 +14,7 @@ public interface StaffRepository extends JpaRepository<Staff, String> {
 	 String findLastStaffId();
 	
 	Staff findByStaffId(String id);
-
-
-	Staff findByStaffDetails_Email(String email);
+	
 	List<Staff> findByFirstNameContainingIgnoreCase(String name);
     
 //	@Query(value="select from Staff where first_Name like ' )

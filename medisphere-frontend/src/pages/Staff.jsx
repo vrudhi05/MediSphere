@@ -20,6 +20,7 @@ export default function Staff() {
   const [error, setError] = useState('')
   const [q, setQ] = useState('')
   const [open, setOpen] = useState(false)
+  const [created, setCreated] = useState(null) // response of the last registration (holds the one-time password)
 
   const load = async (name = '') => {
     setLoading(true); setError('')
@@ -73,7 +74,8 @@ export default function Staff() {
         )}
       </div>
 
-      {open && <StaffForm onClose={() => setOpen(false)} onSaved={() => { setOpen(false); load(q) }} />}
+      {open && <StaffForm onClose={() => setOpen(false)} onSaved={(res) => { setOpen(false); setCreated(res); load(q) }} />}
+      {created && <Credentials staff={created} onClose={() => setCreated(null)} />}
     </>
   )
 }
@@ -96,7 +98,7 @@ function StaffForm({ onClose, onSaved }) {
       specialization: isDoctor ? f.specialization : f.role === 'RECEPTIONIST' ? 'RECEPTIONIST' : 'OTHERS',
       staffAddressDto: { landmark: f.landmark, city: f.city, state: f.state, country: f.country, pinCode: f.pinCode },
     }
-    try { await staffApi.register(body); toast.success('Staff member registered'); onSaved() }
+    try { const res = await staffApi.register(body); toast.success('Staff member registered'); onSaved(res) }
     catch (err) { toast.error(errorMessage(err)) }
     finally { setBusy(false) }
   }
@@ -140,6 +142,35 @@ function StaffForm({ onClose, onSaved }) {
           <button className="btn" disabled={busy}>{busy ? 'Saving…' : 'Register staff'}</button>
         </div>
       </form>
+    </Modal>
+  )
+}
+
+// Shown once after registering: the backend returns the generated password only in this response.
+function Credentials({ staff, onClose }) {
+  const toast = useToast()
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(staff.temporaryPassword); toast.success('Password copied') }
+    catch { toast.error('Could not copy - please write it down') }
+  }
+  return (
+    <Modal title="Account created" onClose={onClose}>
+      <p style={{ marginTop: 0 }}>
+        <b>{staff.firstName} {staff.lastName}</b> <span className="id">({staff.staffId})</span> can now sign in with:
+      </p>
+      <dl className="cred">
+        <dt>Email</dt><dd>{staff.email}</dd>
+        <dt>Temporary password</dt>
+        <dd>{staff.temporaryPassword ? <code>{staff.temporaryPassword}</code> : <em>not returned by the server</em>}</dd>
+      </dl>
+      <div className="banner info" style={{ marginTop: 12 }}>
+        This password is shown <b>only once</b> and is not stored in readable form. Give it to the employee now.
+        They will be asked to choose their own password the first time they sign in.
+      </div>
+      <div className="form-foot">
+        {staff.temporaryPassword && <button className="btn ghost" onClick={copy}>Copy password</button>}
+        <button className="btn" onClick={onClose}>Done</button>
+      </div>
     </Modal>
   )
 }

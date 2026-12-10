@@ -22,7 +22,6 @@ import com.rainbowhospitals.enums.Specialization;
 import com.rainbowhospitals.service.StaffService;
 
 @RestController()
-
 @RequestMapping("/staff")
 public class StaffController {
 	
@@ -40,8 +39,16 @@ public class StaffController {
 		
 	}
 	@PostMapping("/login")
-	public ResponseEntity<LoginResponse> login(@RequestBody LoginRequest loginRequest) {
-		return ResponseEntity.ok().body(staffService.login(loginRequest));
+	public ResponseEntity<LoginResponse> login(
+			@RequestBody LoginRequest loginRequest) {
+
+		LoginResponse response =
+				staffService.login(
+						loginRequest.getEmail(),
+						loginRequest.getPassword()
+				);
+
+		return ResponseEntity.ok().body(response);
 	}
 	@GetMapping("/staffById/{id}")
 	private ResponseEntity<StaffResponseDto> getStaffById(@PathVariable(name="id") String staffId){
